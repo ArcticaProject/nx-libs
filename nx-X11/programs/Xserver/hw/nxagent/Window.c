@@ -1945,10 +1945,17 @@ Bool nxagentUnrealizeWindow(WindowPtr pWin)
   if (nxagentOption(Rootless) && nxagentWindowTopLevel(pWin))
   {
     /*
-     * The original _comment_ was WithdrawnState, while the _value_
-     * was 3, which is IconicState.
+     * The client unmapped (withdrew) the window. Per ICCCM 4.1.3.1
+     * the window is now in WithdrawnState, not IconicState. Reporting
+     * IconicState here makes toolkits believe the user minimized the
+     * window: Qt >= 5.10 then remembers the minimized state through
+     * the withdrawal and re-shows the window iconified the next time
+     * the application maps it (e.g. Cadence Virtuoso IC23.1 forms and
+     * dialogs reopen minimized). Real iconification by the window
+     * manager on the real X server is still reported, because
+     * nxagent imports the WM_STATE that window manager sets.
      */
-    nxagentSetWMState(pWin, IconicState);
+    nxagentSetWMState(pWin, WithdrawnState);
   }
 
   XUnmapWindow(nxagentDisplay, nxagentWindow(pWin));
