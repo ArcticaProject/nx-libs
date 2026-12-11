@@ -3862,8 +3862,13 @@ void SetupDisplaySocket(int &addr_family, sockaddr *&addr,
 
   #ifdef __APPLE__
 
+  //
+  // launchd-provided X11 socket. OS X <= 10.9 used /tmp/launch-*,
+  // OS X 10.10+ /private/tmp/com.apple.launchd.*, and macOS 26.4+
+  // moved these to /var/run/com.apple.launchd.* (/private/var/run/...).
+  //
   if ((strncasecmp(display, "/tmp/launch", 11) == 0) ||
-      (strncasecmp(display, "/private/tmp/com.apple.launchd", 30) == 0))
+      (display[0] == '/' && strstr(display, "/com.apple.launchd.") != NULL))
   {
     nxinfo << "Loop: Using launchd service on socket '"
            << display << "'.\n" << std::flush;
